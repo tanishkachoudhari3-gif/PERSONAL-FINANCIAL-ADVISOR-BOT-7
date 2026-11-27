@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS users (
+  open_id VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  display_name VARCHAR(160) NOT NULL,
+  email VARCHAR(320) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (open_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS transactions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  kind VARCHAR(8) NOT NULL,
+  amount DECIMAL(13,2) NOT NULL,
+  category VARCHAR(32) NOT NULL,
+  description VARCHAR(120) NOT NULL DEFAULT '',
+  happened_on DATE NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_transactions_owner_date (user_id,happened_on,id),
+  CONSTRAINT fk_transactions_owner FOREIGN KEY (user_id) REFERENCES users(open_id) ON DELETE CASCADE,
+  CONSTRAINT chk_transaction_kind CHECK (kind IN ('income','expense')),
+  CONSTRAINT chk_transaction_amount CHECK (amount > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS budgets (
+  user_id VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  month CHAR(7) NOT NULL,
+  amount DECIMAL(13,2) NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id,month),
+  CONSTRAINT fk_budgets_owner FOREIGN KEY (user_id) REFERENCES users(open_id) ON DELETE CASCADE,
+  CONSTRAINT chk_budget_amount CHECK (amount >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
